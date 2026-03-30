@@ -1,383 +1,411 @@
-/**
- * Iman Shehzadi Birthday Page
- * Enhanced with Music, 3D Cake, Gift Animation, Floating Hearts
- */
+// Wait for DOM to load
+document.addEventListener('DOMContentLoaded', () => {
+    // Hide loading screen
+    setTimeout(() => {
+        const loadingScreen = document.getElementById('loading-screen');
+        if (loadingScreen) {
+            loadingScreen.style.opacity = '0';
+            setTimeout(() => {
+                loadingScreen.style.display = 'none';
+            }, 800);
+        }
+    }, 1500);
 
-(function() {
-  'use strict';
+    // Initialize everything
+    initParticleSystem();
+    initRevealAnimation();
+    initCandles();
+    initMusicPlayer();
+    initCustomCursor();
+    initNameTagsEffect();
+    initGiftCardsEffect();
+    initHeartGalleryEffect();
+    createFloatingHearts();
+});
 
-  // ========================================
-  // DOM Elements
-  // ========================================
-  const particleCanvas = document.getElementById('particleCanvas');
-  const heartsCanvas = document.getElementById('heartsCanvas');
-  const musicControl = document.getElementById('musicControl');
-  const openGiftBtn = document.getElementById('openGiftBtn');
-  const giftModal = document.getElementById('giftModal');
-  const closeGiftModal = document.getElementById('closeGiftModal');
-  const giftBox3d = document.getElementById('giftBox3d');
-  const cake3d = document.getElementById('cake3d');
-  const blowHint = document.getElementById('blowHint');
-  const wishReveal = document.getElementById('wishReveal');
-  const flames = document.querySelectorAll('.flame-3d');
+// Particle System
+let particles = [];
+let canvas, ctx, W, H;
 
-  // ========================================
-  // Audio Setup with Auto-repeat
-  // ========================================
-  let audio = null;
-  let isPlaying = false;
-  let audioInitialized = false;
-
-  function initAudio() {
-    if (audioInitialized) return;
-    try {
-      audio = new Audio('assets/music/Jy-Karan-Perpose.mp3');
-      audio.loop = true;
-      audio.volume = 0.4;
-      audioInitialized = true;
-    } catch(e) {
-      console.log('Audio file not found');
+function initParticleSystem() {
+    canvas = document.getElementById('particle-canvas');
+    if (!canvas) return;
+    ctx = canvas.getContext('2d');
+    
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    
+    // Create ambient particles
+    for (let i = 0; i < 50; i++) {
+        particles.push(createParticle());
     }
-  }
+    
+    animateParticles();
+    
+    // Add more particles periodically
+    setInterval(() => {
+        if (particles.length < 100) {
+            particles.push(createParticle());
+        }
+    }, 500);
+}
 
-  function playAudio() {
-    if (audio && !isPlaying) {
-      audio.play().then(() => {
-        isPlaying = true;
-        const musicIcon = musicControl.querySelector('.music-icon');
-        const musicText = musicControl.querySelector('.music-text');
-        if (musicIcon) musicIcon.textContent = '🎵';
-        if (musicText) musicText.textContent = 'Playing';
-      }).catch(e => console.log('Audio play requires user interaction'));
+function resizeCanvas() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+}
+
+function createParticle() {
+    return {
+        x: Math.random() * W,
+        y: Math.random() * H,
+        size: Math.random() * 4 + 1,
+        speedX: (Math.random() - 0.5) * 0.5,
+        speedY: Math.random() * 0.8 + 0.2,
+        color: ['#e8315b', '#d4a942', '#f5d98b', '#ffb6c1'][Math.floor(Math.random() * 4)],
+        opacity: Math.random() * 0.5 + 0.2,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.05
+    };
+}
+
+function animateParticles() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, W, H);
+    
+    for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.speedX;
+        p.y -= p.speedY;
+        p.angle += p.spin;
+        
+        if (p.y < -50 || p.x > W + 50 || p.x < -50) {
+            particles[i] = createParticle();
+            particles[i].y = H + 10;
+            particles[i].x = Math.random() * W;
+        }
+        
+        ctx.save();
+        ctx.globalAlpha = p.opacity;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size * 0.6, p.size, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
     }
-  }
-
-  function toggleAudio() {
-    if (audio && isPlaying) {
-      audio.pause();
-      isPlaying = false;
-      const musicIcon = musicControl.querySelector('.music-icon');
-      const musicText = musicControl.querySelector('.music-text');
-      if (musicIcon) musicIcon.textContent = '🔇';
-      if (musicText) musicText.textContent = 'Play Music';
-    } else if (audio) {
-      audio.play().then(() => {
-        isPlaying = true;
-        const musicIcon = musicControl.querySelector('.music-icon');
-        const musicText = musicControl.querySelector('.music-text');
-        if (musicIcon) musicIcon.textContent = '🎵';
-        if (musicText) musicText.textContent = 'Playing';
-      }).catch(e => console.log('Error playing audio'));
-    }
-  }
-
-  musicControl.addEventListener('click', toggleAudio);
-
-  // Auto-play on first user interaction
-  const startAudioOnInteraction = () => {
-    initAudio();
-    playAudio();
-    document.removeEventListener('click', startAudioOnInteraction);
-    document.removeEventListener('touchstart', startAudioOnInteraction);
-  };
-  document.addEventListener('click', startAudioOnInteraction);
-  document.addEventListener('touchstart', startAudioOnInteraction);
-
-  // ========================================
-  // Particle System (Background Sparkles)
-  // ========================================
-  let pCtx, pWidth, pHeight;
-  let particles = [];
-
-  function resizeParticleCanvas() {
-    pWidth = particleCanvas.width = window.innerWidth;
-    pHeight = particleCanvas.height = window.innerHeight;
-  }
-  resizeParticleCanvas();
-  window.addEventListener('resize', resizeParticleCanvas);
-
-  class Particle {
-    constructor(x, y, type) {
-      this.x = x || Math.random() * pWidth;
-      this.y = y || Math.random() * pHeight;
-      this.type = type || (Math.random() > 0.6 ? 'petal' : 'star');
-      this.vx = (Math.random() - 0.5) * 0.6;
-      this.vy = -Math.random() * 1 - 0.3;
-      this.life = 1;
-      this.decay = Math.random() * 0.004 + 0.002;
-      this.color = ['#e8315b', '#d4a942', '#f5d98b', '#ffb6c1', '#ff8c69'][Math.floor(Math.random() * 5)];
-      this.size = Math.random() * 4 + 2;
-    }
-
-    update() {
-      this.x += this.vx;
-      this.y += this.vy;
-      this.vy += 0.008;
-      this.life -= this.decay;
-    }
-
-    draw(ctx) {
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, this.life);
-      ctx.fillStyle = this.color;
-      ctx.beginPath();
-      if (this.type === 'star') {
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-      } else {
-        ctx.ellipse(this.x, this.y, this.size * 0.6, this.size, 0, 0, Math.PI * 2);
-      }
-      ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  function addSparkles(x, y, count = 12) {
-    for (let i = 0; i < count; i++) {
-      const p = new Particle(x, y, 'star');
-      p.vx = (Math.random() - 0.5) * 5;
-      p.vy = (Math.random() - 0.5) * 5 - 2;
-      p.decay = 0.018;
-      particles.push(p);
-    }
-  }
-
-  function ambientSpawn() {
-    if (particles.length < 80) {
-      particles.push(new Particle(Math.random() * pWidth, pHeight + 5));
-    }
-  }
-  setInterval(ambientSpawn, 400);
-
-  function animateParticles() {
-    if (!particleCanvas) return;
-    const ctx = particleCanvas.getContext('2d');
-    ctx.clearRect(0, 0, pWidth, pHeight);
-    particles = particles.filter(p => p.life > 0 && p.y < pHeight + 100);
-    particles.forEach(p => p.draw(ctx));
+    
     requestAnimationFrame(animateParticles);
-  }
-  animateParticles();
+}
 
-  // ========================================
-  // Floating Hearts System
-  // ========================================
-  let hCtx, hWidth, hHeight;
-  let hearts = [];
-
-  function resizeHeartsCanvas() {
-    hWidth = heartsCanvas.width = window.innerWidth;
-    hHeight = heartsCanvas.height = window.innerHeight;
-  }
-  resizeHeartsCanvas();
-  window.addEventListener('resize', resizeHeartsCanvas);
-
-  class FloatingHeart {
-    constructor() {
-      this.x = Math.random() * hWidth;
-      this.y = hHeight + Math.random() * 100;
-      this.size = Math.random() * 18 + 12;
-      this.speed = Math.random() * 1.2 + 0.6;
-      this.opacity = Math.random() * 0.5 + 0.3;
-      this.wobble = Math.random() * Math.PI * 2;
-      this.wobbleSpeed = Math.random() * 0.03 + 0.01;
-    }
-
-    update() {
-      this.y -= this.speed;
-      this.wobble += this.wobbleSpeed;
-      this.x += Math.sin(this.wobble) * 0.8;
-      return this.y > -50;
-    }
-
-    draw(ctx) {
-      ctx.save();
-      ctx.globalAlpha = this.opacity;
-      ctx.font = `${this.size}px "Segoe UI Emoji"`;
-      ctx.fillStyle = `hsl(${Math.random() * 30 + 340}, 70%, 65%)`;
-      ctx.fillText('❤️', this.x, this.y);
-      ctx.restore();
-    }
-  }
-
-  function addHeart() {
-    if (hearts.length < 40) {
-      hearts.push(new FloatingHeart());
-    }
-  }
-  setInterval(addHeart, 500);
-
-  function animateHearts() {
-    if (!heartsCanvas) return;
-    const ctx = heartsCanvas.getContext('2d');
-    ctx.clearRect(0, 0, hWidth, hHeight);
-    hearts = hearts.filter(heart => heart.update());
-    hearts.forEach(heart => heart.draw(ctx));
-    requestAnimationFrame(animateHearts);
-  }
-  animateHearts();
-
-  // ========================================
-  // 3D Cake - Candle Blow Effect
-  // ========================================
-  let cakeBlown = false;
-
-  function blowCandles() {
-    if (cakeBlown) return;
-    cakeBlown = true;
+// Reveal Animation with Intersection Observer
+function initRevealAnimation() {
+    const revealElements = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.15 });
     
-    flames.forEach(flame => {
-      flame.style.opacity = '0';
-      flame.style.animation = 'none';
+    revealElements.forEach(el => observer.observe(el));
+}
+
+// Candle System with Fireworks
+let blownCount = 0;
+let wishRevealed = false;
+
+function initCandles() {
+    const candles = document.querySelectorAll('.candle');
+    candles.forEach((candle, index) => {
+        candle.addEventListener('click', () => blowCandle(index));
+        candle.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            blowCandle(index);
+        });
     });
+}
+
+function blowCandle(index) {
+    const flame = document.getElementById(`flame-${index}`);
+    if (!flame || flame.classList.contains('out')) return;
     
-    addSparkles(window.innerWidth / 2, window.innerHeight / 2.5, 50);
-    blowHint.innerHTML = '🎉 Your wish has been sent to the stars! 🎉';
-    wishReveal.classList.add('show');
+    flame.classList.add('out');
+    blownCount++;
     
-    // Launch multiple confetti bursts
-    for (let i = 0; i < 5; i++) {
-      setTimeout(() => {
-        addSparkles(window.innerWidth / 2 + (Math.random() - 0.5) * 200, window.innerHeight / 2, 15);
-      }, i * 150);
+    // Create mini confetti effect
+    createConfetti(15);
+    
+    if (blownCount === 3 && !wishRevealed) {
+        wishRevealed = true;
+        const wishDiv = document.getElementById('wish-reveal');
+        wishDiv.classList.add('show');
+        
+        const hint = document.getElementById('blow-hint');
+        if (hint) {
+            hint.innerHTML = '🎉 Your wish has ascended to the stars! 🎉';
+        }
+        
+        // Grand fireworks
+        for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+                createFirework();
+            }, i * 300);
+        }
+        
+        // Create floating hearts
+        createFloatingHeartsBurst();
     }
-  }
+}
 
-  if (cake3d) {
-    cake3d.addEventListener('click', blowCandles);
-    cake3d.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      blowCandles();
-    });
-  }
+function createConfetti(count) {
+    for (let i = 0; i < count; i++) {
+        const confetti = document.createElement('div');
+        confetti.innerHTML = ['✨', '💖', '⭐', '🌹', '💫'][Math.floor(Math.random() * 5)];
+        confetti.style.position = 'fixed';
+        confetti.style.left = Math.random() * window.innerWidth + 'px';
+        confetti.style.top = window.innerHeight / 2 + 'px';
+        confetti.style.fontSize = Math.random() * 20 + 15 + 'px';
+        confetti.style.pointerEvents = 'none';
+        confetti.style.zIndex = '9999';
+        confetti.style.transition = 'all 1s ease-out';
+        document.body.appendChild(confetti);
+        
+        setTimeout(() => {
+            confetti.style.transform = `translateY(-${Math.random() * 200 + 100}px) translateX(${(Math.random() - 0.5) * 100}px)`;
+            confetti.style.opacity = '0';
+        }, 10);
+        
+        setTimeout(() => confetti.remove(), 1000);
+    }
+}
 
-  // ========================================
-  // Gift Modal with 3D Box and Balloon Pop
-  // ========================================
-  let giftOpened = false;
-
-  function openGiftModal() {
-    giftModal.classList.add('active');
-    addSparkles(window.innerWidth / 2, window.innerHeight / 2, 30);
-  }
-
-  function closeGiftModalFunc() {
-    giftModal.classList.remove('active');
-    giftBox3d.classList.remove('open');
-    giftOpened = false;
-  }
-
-  openGiftBtn.addEventListener('click', openGiftModal);
-  closeGiftModal.addEventListener('click', closeGiftModalFunc);
-  giftModal.addEventListener('click', (e) => {
-    if (e.target === giftModal) closeGiftModalFunc();
-  });
-
-  function openGiftBox() {
-    if (giftOpened) return;
-    giftOpened = true;
-    giftBox3d.classList.add('open');
-    addSparkles(window.innerWidth / 2, window.innerHeight / 2, 60);
+function createFirework() {
+    const x = Math.random() * window.innerWidth;
+    const y = Math.random() * window.innerHeight * 0.5 + 50;
     
-    // Pop balloons with "I Love You" effect
-    const balloons = document.querySelectorAll('.balloon-pop');
-    balloons.forEach((balloon, index) => {
-      setTimeout(() => {
-        balloon.style.transform = 'scale(1.4)';
-        balloon.style.opacity = '0';
-        addSparkles(window.innerWidth / 2 + (index - 4) * 35, window.innerHeight / 2 - 60, 10);
-      }, index * 180);
-    });
+    for (let i = 0; i < 30; i++) {
+        const particle = document.createElement('div');
+        particle.innerHTML = ['✨', '💖', '⭐', '🌹', '💫', '🎆'][Math.floor(Math.random() * 6)];
+        particle.style.position = 'fixed';
+        particle.style.left = x + 'px';
+        particle.style.top = y + 'px';
+        particle.style.fontSize = Math.random() * 18 + 12 + 'px';
+        particle.style.pointerEvents = 'none';
+        particle.style.zIndex = '9999';
+        particle.style.transition = 'all 1s ease-out';
+        document.body.appendChild(particle);
+        
+        const angle = (i / 30) * Math.PI * 2;
+        const velocity = Math.random() * 100 + 50;
+        const dx = Math.cos(angle) * velocity;
+        const dy = Math.sin(angle) * velocity;
+        
+        setTimeout(() => {
+            particle.style.transform = `translate(${dx}px, ${dy}px)`;
+            particle.style.opacity = '0';
+        }, 10);
+        
+        setTimeout(() => particle.remove(), 1000);
+    }
+}
+
+function createFloatingHeartsBurst() {
+    for (let i = 0; i < 50; i++) {
+        setTimeout(() => {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.style.position = 'fixed';
+            heart.style.left = Math.random() * window.innerWidth + 'px';
+            heart.style.bottom = '-50px';
+            heart.style.fontSize = Math.random() * 25 + 15 + 'px';
+            heart.style.pointerEvents = 'none';
+            heart.style.zIndex = '9998';
+            heart.style.transition = 'all 3s ease-out';
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.style.transform = `translateY(-${Math.random() * 500 + 300}px)`;
+                heart.style.opacity = '0';
+            }, 10);
+            
+            setTimeout(() => heart.remove(), 3000);
+        }, i * 50);
+    }
+}
+
+// Music Player
+let audio = null;
+let isPlaying = false;
+
+function initMusicPlayer() {
+    audio = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-toggle');
     
-    // Repeated "I Love You" sparkles
-    let msgCount = 0;
-    const msgInterval = setInterval(() => {
-      addSparkles(window.innerWidth / 2, window.innerHeight / 2 - 100, 18);
-      msgCount++;
-      if (msgCount > 6) clearInterval(msgInterval);
-    }, 450);
-  }
-
-  giftBox3d.addEventListener('click', openGiftBox);
-
-  // ========================================
-  // Click/Touch Sparkles Everywhere
-  // ========================================
-  document.addEventListener('click', (e) => {
-    addSparkles(e.clientX, e.clientY, 6);
-  });
-  
-  document.addEventListener('touchstart', (e) => {
-    const touch = e.touches[0];
-    addSparkles(touch.clientX, touch.clientY, 5);
-  });
-
-  // ========================================
-  // Scroll Reveal Animation
-  // ========================================
-  const revealElements = document.querySelectorAll('.reveal');
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-      }
+    if (!audio || !musicBtn) return;
+    
+    audio.volume = 0.5;
+    
+    // Try to autoplay (browsers may block)
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+        playPromise.then(() => {
+            isPlaying = true;
+            musicBtn.classList.add('playing');
+            musicBtn.querySelector('.music-text').textContent = 'Playing';
+        }).catch(() => {
+            isPlaying = false;
+            musicBtn.classList.remove('playing');
+            musicBtn.querySelector('.music-text').textContent = 'Play Music';
+        });
+    }
+    
+    musicBtn.addEventListener('click', () => {
+        if (isPlaying) {
+            audio.pause();
+            isPlaying = false;
+            musicBtn.classList.remove('playing');
+            musicBtn.querySelector('.music-text').textContent = 'Play Music';
+        } else {
+            audio.play().then(() => {
+                isPlaying = true;
+                musicBtn.classList.add('playing');
+                musicBtn.querySelector('.music-text').textContent = 'Playing';
+            }).catch(e => console.log('Audio play failed:', e));
+        }
     });
-  }, { threshold: 0.2, rootMargin: '0px 0px -30px 0px' });
-  
-  revealElements.forEach(el => revealObserver.observe(el));
+}
 
-  // Initial reveal for elements already in view
-  setTimeout(() => {
-    revealElements.forEach(el => {
-      if (el.getBoundingClientRect().top < window.innerHeight) {
-        el.classList.add('visible');
-      }
-    });
-  }, 200);
-
-  // ========================================
-  // Desktop Cursor Movement
-  // ========================================
-  const cursor = document.getElementById('cursor');
-  const cursorDot = document.getElementById('cursor-dot');
-  
-  if (window.innerWidth >= 1024 && cursor && cursorDot) {
+// Custom Cursor Enhancement
+function initCustomCursor() {
+    const cursor = document.getElementById('cursor');
+    const cursorDot = document.getElementById('cursor-dot');
+    
+    if (!cursor || !cursorDot) return;
+    
     document.addEventListener('mousemove', (e) => {
-      cursor.style.left = e.clientX + 'px';
-      cursor.style.top = e.clientY + 'px';
-      cursorDot.style.left = e.clientX + 'px';
-      cursorDot.style.top = e.clientY + 'px';
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+        cursorDot.style.left = e.clientX + 'px';
+        cursorDot.style.top = e.clientY + 'px';
     });
-  }
+    
+    // Add hover effect on clickable elements
+    const clickables = document.querySelectorAll('button, .candle, .gift-card, .name-tag, .heart-card');
+    clickables.forEach(el => {
+        el.addEventListener('mouseenter', () => {
+            cursor.classList.add('active');
+        });
+        el.addEventListener('mouseleave', () => {
+            cursor.classList.remove('active');
+        });
+    });
+}
 
-  // ========================================
-  // Name Tags Interactive Effect
-  // ========================================
-  const nameTags = document.querySelectorAll('.name-tag');
-  nameTags.forEach(tag => {
-    tag.addEventListener('click', (e) => {
-      addSparkles(e.clientX, e.clientY, 8);
+// Name Tags Effect
+function initNameTagsEffect() {
+    const nameTags = document.querySelectorAll('.name-tag');
+    nameTags.forEach(tag => {
+        tag.addEventListener('click', () => {
+            const text = tag.textContent;
+            createFloatingMessage(`I love my ${text} ❤️`, tag);
+        });
     });
-    tag.addEventListener('touchstart', (e) => {
-      const touch = e.touches[0];
-      addSparkles(touch.clientX, touch.clientY, 6);
-    });
-  });
+}
 
-  // Gift cards interactive
-  const giftCards = document.querySelectorAll('.gift-card');
-  giftCards.forEach(card => {
-    card.addEventListener('click', (e) => {
-      addSparkles(e.clientX, e.clientY, 10);
+// Gift Cards Effect
+function initGiftCardsEffect() {
+    const giftCards = document.querySelectorAll('.gift-card');
+    giftCards.forEach(card => {
+        card.addEventListener('click', () => {
+            const title = card.querySelector('.gift-title')?.textContent || 'Gift';
+            createFloatingMessage(`${title} for my love! 💝`, card);
+            createConfetti(8);
+        });
     });
-  });
+}
 
-  // Heart cards interactive
-  const heartCards = document.querySelectorAll('.heart-card');
-  heartCards.forEach(card => {
-    card.addEventListener('click', (e) => {
-      addSparkles(e.clientX, e.clientY, 8);
+// Heart Gallery Effect
+function initHeartGalleryEffect() {
+    const heartCards = document.querySelectorAll('.heart-card');
+    heartCards.forEach(card => {
+        card.addEventListener('click', () => {
+            const text = card.querySelector('span:not(.heart-icon)')?.textContent || 'Love';
+            createFloatingMessage(`You are my ${text}! 💖`, card);
+        });
     });
-  });
+}
 
-  console.log('🎉 Happy Birthday Iman Shehzadi! 🎉');
-})();
+function createFloatingMessage(message, element) {
+    const rect = element.getBoundingClientRect();
+    const msg = document.createElement('div');
+    msg.textContent = message;
+    msg.style.position = 'fixed';
+    msg.style.left = rect.left + rect.width / 2 + 'px';
+    msg.style.top = rect.top + 'px';
+    msg.style.transform = 'translate(-50%, -50%)';
+    msg.style.fontFamily = 'Great Vibes, cursive';
+    msg.style.fontSize = '1.2rem';
+    msg.style.color = '#f5d98b';
+    msg.style.textShadow = '0 0 10px #e8315b';
+    msg.style.pointerEvents = 'none';
+    msg.style.zIndex = '10000';
+    msg.style.whiteSpace = 'nowrap';
+    msg.style.transition = 'all 1s ease-out';
+    document.body.appendChild(msg);
+    
+    setTimeout(() => {
+        msg.style.transform = 'translate(-50%, -80px)';
+        msg.style.opacity = '0';
+    }, 10);
+    
+    setTimeout(() => msg.remove(), 1000);
+}
+
+// Floating Hearts Background
+function createFloatingHearts() {
+    setInterval(() => {
+        const heart = document.createElement('div');
+        heart.innerHTML = ['❤️', '💖', '💗', '💓', '💝'][Math.floor(Math.random() * 5)];
+        heart.style.position = 'fixed';
+        heart.style.left = Math.random() * window.innerWidth + 'px';
+        heart.style.bottom = '-30px';
+        heart.style.fontSize = Math.random() * 20 + 15 + 'px';
+        heart.style.opacity = Math.random() * 0.5 + 0.3;
+        heart.style.pointerEvents = 'none';
+        heart.style.zIndex = '1';
+        heart.style.transition = 'all 6s linear';
+        document.body.appendChild(heart);
+        
+        setTimeout(() => {
+            heart.style.transform = `translateY(-${window.innerHeight + 50}px)`;
+            heart.style.opacity = '0';
+        }, 10);
+        
+        setTimeout(() => heart.remove(), 6000);
+    }, 2000);
+}
+
+// Add floating roses animation
+setInterval(() => {
+    const rose = document.createElement('div');
+    rose.innerHTML = ['🌹', '🌷', '🌸', '🌺'][Math.floor(Math.random() * 4)];
+    rose.style.position = 'fixed';
+    rose.style.left = Math.random() * window.innerWidth + 'px';
+    rose.style.top = window.innerHeight + 'px';
+    rose.style.fontSize = Math.random() * 20 + 20 + 'px';
+    rose.style.opacity = Math.random() * 0.4 + 0.2;
+    rose.style.pointerEvents = 'none';
+    rose.style.zIndex = '1';
+    rose.style.transition = 'all 8s linear';
+    document.body.appendChild(rose);
+    
+    setTimeout(() => {
+        rose.style.transform = `translateY(-${window.innerHeight + 100}px)`;
+        rose.style.opacity = '0';
+    }, 10);
+    
+    setTimeout(() => rose.remove(), 8000);
+}, 3000);

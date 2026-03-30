@@ -1,206 +1,198 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0106" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Happy Birthday Iman Shehzadi 🌹 | My Eternal Love</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Great+Vibes&family=Raleway:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#e8315b">
+    <title>Happy Birthday Iman Shehzadi | My Eternal Love 🌹</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Great+Vibes&family=Raleway:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-
-<!-- Custom Cursor (Desktop Only) -->
-<div id="cursor"></div>
-<div id="cursor-dot"></div>
-
-<!-- Background Canvas for Particles -->
-<canvas id="particleCanvas"></canvas>
-
-<!-- Floating Hearts Canvas -->
-<canvas id="heartsCanvas"></canvas>
-
-<!-- Music Control Button -->
-<div class="music-control" id="musicControl">
-  <span class="music-icon">🔇</span>
-  <span class="music-text">Play Music</span>
-</div>
-
-<!-- Gift Modal -->
-<div class="gift-modal" id="giftModal">
-  <div class="gift-modal-overlay"></div>
-  <div class="gift-modal-content">
-    <button class="gift-modal-close" id="closeGiftModal">&times;</button>
-    <div class="gift-3d-container">
-      <div class="gift-box-3d" id="giftBox3d">
-        <div class="gift-front">
-          <div class="gift-ribbon">🎁</div>
-          <h3>Open Your Gift</h3>
-          <p>Tap to open</p>
+    <div id="cursor"></div>
+    <div id="cursor-dot"></div>
+    <canvas id="particle-canvas"></canvas>
+    
+    <!-- Background Music -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="assets/music/Jy-Karan-Perpose.mp3" type="audio/mpeg">
+    </audio>
+    
+    <!-- Music Control Button -->
+    <button id="music-toggle" class="music-btn">
+        <span class="music-icon">🎵</span>
+        <span class="music-text">Play Music</span>
+    </button>
+    
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loader">
+            <div class="heart-loader"></div>
+            <p>Loading your love story...</p>
         </div>
-        <div class="gift-inside">
-          <div class="gift-message">
-            <span class="love-text">I Love You!</span>
-            <span class="love-text-small">My Dearest Iman Shehzadi</span>
-          </div>
-          <div class="balloon-pop-container" id="balloonContainer">
-            <div class="balloon-pop">🎈</div>
-            <div class="balloon-pop">🎈</div>
-            <div class="balloon-pop">🎈</div>
-            <div class="balloon-pop">🎈</div>
-            <div class="balloon-pop">🎈</div>
-            <div class="balloon-pop">🎈</div>
-            <div class="balloon-pop">🎈</div>
-            <div class="balloon-pop">🎈</div>
-          </div>
-          <p class="gift-inside-text">I Love You More Than Anything in This Universe! 💖</p>
+    </div>
+    
+    <!-- Hero Section -->
+    <section id="hero">
+        <div class="hero-bg-glow"></div>
+        <div class="hero-content">
+            <p class="hero-top-line reveal">🌹 A Royal Celebration 🌹</p>
+            <h1 class="hero-name reveal">Iman Shehzadi</h1>
+            <p class="hero-subtitle reveal">The Queen of my heart, the rhythm of my soul</p>
+            <div class="divider reveal"></div>
+            <p class="hero-msg reveal">Every dawn that touches the earth is jealous of the light you carry. Today the universe bows — because someone so precious, so irreplaceable, was born.</p>
+            <div class="hero-image-container reveal">
+                <img src="assets/images/Iman.jpeg" alt="Iman Shehzadi" class="hero-image" onerror="this.src='https://via.placeholder.com/200x200?text=Iman'">
+                <div class="hero-image-glow"></div>
+            </div>
+            <div class="scroll-hint reveal">
+                <div class="scroll-wheel"></div>
+                <span>Scroll with love</span>
+            </div>
         </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Hero Section -->
-<section id="hero" class="section">
-  <div class="hero-image-wrapper reveal">
-    <div class="hero-image-container">
-      <img src="assets/images/Iman.jpeg" alt="Iman Shehzadi" class="hero-image" id="heroImage" onerror="this.src='https://via.placeholder.com/200x200?text=Iman'">
-    </div>
-  </div>
-  <p class="hero-top-line reveal">🌹 A Royal Celebration 🌹</p>
-  <h1 class="hero-name reveal">Iman Shehzadi</h1>
-  <p class="hero-subtitle reveal">The Queen of my heart, the rhythm of my soul</p>
-  <div class="divider reveal"></div>
-  <p class="hero-msg reveal">Every dawn that touches the earth is jealous of the light you carry. Today the universe bows — because someone so precious, so irreplaceable, was born. Happy Birthday, my everything.</p>
-  <button class="gift-trigger-btn reveal" id="openGiftBtn">
-    <span>🎁</span>
-    <span>Open Your Special Gift</span>
-    <span>💝</span>
-  </button>
-</section>
-
-<!-- Cake Section with 3D Effect -->
-<section id="cake-section" class="section">
-  <p class="sec-label reveal">✦ Make a Sacred Wish ✦</p>
-  
-  <div class="cake-3d-wrapper reveal">
-    <div class="cake-3d" id="cake3d">
-      <div class="cake-layer cake-bottom"></div>
-      <div class="cake-layer cake-middle"></div>
-      <div class="cake-layer cake-top"></div>
-      <div class="cake-candles">
-        <div class="candle-3d">
-          <div class="flame-3d" id="flame3d"></div>
-          <div class="candle-stick"></div>
+    </section>
+    
+    <!-- Cake & Wish Section -->
+    <section id="cake-sec">
+        <p class="sec-label reveal">✦ Make a Sacred Wish ✦</p>
+        <div class="cake-container reveal">
+            <div class="cake-wrapper">
+                <div class="cake">
+                    <div class="cake-layer layer-3"></div>
+                    <div class="cake-layer layer-2"></div>
+                    <div class="cake-layer layer-1"></div>
+                    <div class="cake-drip"></div>
+                    <div class="cake-decorations">
+                        <div class="sprinkle"></div>
+                        <div class="sprinkle"></div>
+                        <div class="sprinkle"></div>
+                        <div class="sprinkle"></div>
+                        <div class="sprinkle"></div>
+                    </div>
+                </div>
+                <div class="candles" id="candles">
+                    <div class="candle" data-candle="0">
+                        <div class="flame" id="flame-0"></div>
+                        <div class="candle-stick"></div>
+                    </div>
+                    <div class="candle" data-candle="1">
+                        <div class="flame" id="flame-1"></div>
+                        <div class="candle-stick"></div>
+                    </div>
+                    <div class="candle" data-candle="2">
+                        <div class="flame" id="flame-2"></div>
+                        <div class="candle-stick"></div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="candle-3d candle-2">
-          <div class="flame-3d" id="flame3d-2"></div>
-          <div class="candle-stick"></div>
+        <p class="blow-hint reveal" id="blow-hint">✨ Tap the candles to make a wish ✨</p>
+        <div id="wish-reveal">
+            <span class="wish-text">Happy Birthday, My Eternal Shehzadi 💖</span>
+            <div class="wish-sparkles"></div>
         </div>
-        <div class="candle-3d candle-3">
-          <div class="flame-3d" id="flame3d-3"></div>
-          <div class="candle-stick"></div>
+    </section>
+    
+    <!-- Names Section - All the precious names -->
+    <section id="names-sec">
+        <div class="names-pavilion reveal">
+            <p class="i-am-line">👑 Every name I call you... 👑</p>
+            <div class="names-grid">
+                <span class="name-tag">Wife</span>
+                <span class="name-tag">Beghum</span>
+                <span class="name-tag">Muhterma</span>
+                <span class="name-tag">Malika</span>
+                <span class="name-tag">Madam</span>
+                <span class="name-tag">Mery Bachon ki Mama</span>
+                <span class="name-tag">Jaana</span>
+                <span class="name-tag">Guriya</span>
+                <span class="name-tag">Shahzadi</span>
+                <span class="name-tag">Iman</span>
+                <span class="name-tag">Buggu Chanda</span>
+                <span class="name-tag">Paru</span>
+                <span class="name-tag">Jaan</span>
+                <span class="name-tag">Bacha</span>
+                <span class="name-tag">Duniya</span>
+                <span class="name-tag">Rooh</span>
+                <span class="name-tag">Mehboob</span>
+                <span class="name-tag">Noor</span>
+                <span class="name-tag">Zindagi</span>
+                <span class="name-tag">Heer</span>
+                <span class="name-tag">Meri Jannat</span>
+                <span class="name-tag">Khwab</span>
+                <span class="name-tag">Chand</span>
+                <span class="name-tag">Dilruba</span>
+                <span class="name-tag">Soniya</span>
+            </div>
+            <p class="names-quote">And a thousand more — because one name could never hold all that you are to me.<br>
+            <strong>I am yours, only yours. Your Husband, Your home, Your forever.</strong></p>
         </div>
-      </div>
-    </div>
-  </div>
-  
-  <p class="blow-hint reveal" id="blowHint">✨ Tap the cake to blow out candles and make a wish! ✨</p>
-  <div id="wishReveal" class="wish-reveal">Happy Birthday, My Eternal Shehzadi 💖</div>
-</section>
-
-<!-- Names Section - Who am I for you -->
-<section id="names-section" class="section alt-bg">
-  <div class="container reveal">
-    <p class="section-title">👑 The Names I Call You...</p>
-    <div class="names-grid">
-      <span class="name-tag">Wife</span>
-      <span class="name-tag">Beghum</span>
-      <span class="name-tag">Muhterma</span>
-      <span class="name-tag">Malika</span>
-      <span class="name-tag">Madam</span>
-      <span class="name-tag">Mery Bachon ki Mama</span>
-      <span class="name-tag">Jaana</span>
-      <span class="name-tag">Guriya</span>
-      <span class="name-tag">Shahzadi</span>
-      <span class="name-tag">Iman</span>
-      <span class="name-tag">Buggu Chanda</span>
-      <span class="name-tag">Paru</span>
-      <span class="name-tag">Jaan</span>
-      <span class="name-tag">Bcha</span>
-      <span class="name-tag">Duniya</span>
-      <span class="name-tag">Rooh</span>
-      <span class="name-tag">Mehboob</span>
-      <span class="name-tag">Noor</span>
-      <span class="name-tag">Zindagi</span>
-      <span class="name-tag">Heer</span>
-      <span class="name-tag">Meri Jannat</span>
-      <span class="name-tag">Khwab</span>
-      <span class="name-tag">Chand</span>
-    </div>
-    <p class="names-message">And a thousand more — because one name could never hold all that you are to me.<br/> <strong>I am yours, only yours. Your Husband, Your home, Your forever.</strong></p>
-  </div>
-</section>
-
-<!-- Gifts Garden Section - All My Happiness -->
-<section id="gifts-section" class="section">
-  <p class="sec-label reveal">🎁 All My Happiness Is Only On This Page 🎁</p>
-  <div class="gifts-grid reveal">
-    <div class="gift-card"><div class="gift-icon">💍</div><h4>My Last Name</h4><p>Proudly yours, forever</p></div>
-    <div class="gift-card"><div class="gift-icon">🌹</div><h4>Endless Roses</h4><p>For every beat of your heart</p></div>
-    <div class="gift-card"><div class="gift-icon">📖</div><h4>Unwritten Poems</h4><p>All dedicated to you</p></div>
-    <div class="gift-card"><div class="gift-icon">✨</div><h4>Moon & Stars</h4><p>Plucked just for Iman</p></div>
-    <div class="gift-card"><div class="gift-icon">🏡</div><h4>My Home</h4><p>Where your laughter echoes</p></div>
-    <div class="gift-card"><div class="gift-icon">🤍</div><h4>Loyal Heart</h4><p>Beats your name, only</p></div>
-    <div class="gift-card"><div class="gift-icon">👑</div><h4>Throne of my Soul</h4><p>You reign, Malika</p></div>
-    <div class="gift-card"><div class="gift-icon">🌌</div><h4>Galaxy of Dreams</h4><p>All your wishes, manifested</p></div>
-  </div>
-  <p class="gift-quote reveal">“Your happiness is my only purpose — every gift, every word, every heartbeat.”</p>
-</section>
-
-<!-- Love Letter Section -->
-<section id="letter-section" class="section">
-  <div class="letter-card reveal">
-    <p class="letter-greeting">My Dearest Iman Shehzadi,</p>
-    <div class="letter-content">
-      <p>There are moments so profound that words fall short — this is one. On your birthday, I don't just celebrate a date; I celebrate the miracle of <em>you</em>. Your soul is woven with gold and roses, and every day I fall deeper into the universe that is you.</p>
-      <br/>
-      <p>When I call you <strong>"Beghum, Malika, Muhterma, Jaana, Guriya, Buggu Chanda, Duniya"</strong> — each name is a different shade of my love. You are my wife, my moon, the mother of my future children, my comfort, my wildest dream. Without you, the world feels colorless; with you, even storms feel like poetry.</p>
-      <br/>
-      <p>I promise you today — to stand by you, to cherish every laugh, to hold you in silence and in celebration. May this year unfold miracles that mirror your beauty. May every sunrise bring you closer to everything your heart desires. <em>You deserve galaxies, and I will spend forever giving them to you.</em></p>
-      <br/>
-      <p>Thank you for existing, for choosing me, for being the light I come home to. Happy Birthday, my Shehzadi. ❤️</p>
-    </div>
-    <p class="letter-sign">Yours beyond forever, <br/> Your Husband</p>
-  </div>
-</section>
-
-<!-- Heart Gallery Section -->
-<section id="gallery-section" class="section alt-bg">
-  <p class="sec-label reveal">✦ Everything You Mean to Me ✦</p>
-  <div class="hearts-grid reveal">
-    <div class="heart-card"><div class="heart-icon">🌹</div><span>Breath</span></div>
-    <div class="heart-card"><div class="heart-icon">✨</div><span>Magic</span></div>
-    <div class="heart-card"><div class="heart-icon">👑</div><span>Queen</span></div>
-    <div class="heart-card"><div class="heart-icon">🌙</div><span>Moonlight</span></div>
-    <div class="heart-card"><div class="heart-icon">💌</div><span>Destiny</span></div>
-    <div class="heart-card"><div class="heart-icon">🌸</div><span>Precious</span></div>
-    <div class="heart-card"><div class="heart-icon">⭐</div><span>My Star</span></div>
-    <div class="heart-card"><div class="heart-icon">🕊️</div><span>Pure Soul</span></div>
-  </div>
-</section>
-
-<!-- Final Section -->
-<section id="final-section" class="section">
-  <div class="rose-row">🌹🌹🌹</div>
-  <h2 class="final-big">Happy Birthday<br/>Iman Shehzadi</h2>
-  <p class="final-sub">My Queen, My Universe, My Forever</p>
-  <p class="final-love">I love you more than all the stars in the sky ✨</p>
-  <p class="final-credit">Made with infinite devotion — only for you, my Shehzadi. Every pixel breathes your name.</p>
-</section>
-
-<script src="js/script.js"></script>
+    </section>
+    
+    <!-- Gifts Garden -->
+    <section id="gifts-sec">
+        <p class="sec-label reveal">🎁 All My Happiness Is Only On This Page 🎁</p>
+        <div class="gifts-garden reveal">
+            <div class="gift-card"><span class="gift-icon">💍</span><span class="gift-title">My Last Name</span><span class="gift-desc">Proudly yours, forever</span></div>
+            <div class="gift-card"><span class="gift-icon">🌹</span><span class="gift-title">Endless Roses</span><span class="gift-desc">For every beat of your heart</span></div>
+            <div class="gift-card"><span class="gift-icon">📖</span><span class="gift-title">Unwritten Poems</span><span class="gift-desc">All dedicated to you</span></div>
+            <div class="gift-card"><span class="gift-icon">✨</span><span class="gift-title">Moon & Stars</span><span class="gift-desc">Plucked just for Iman</span></div>
+            <div class="gift-card"><span class="gift-icon">🏡</span><span class="gift-title">My Home</span><span class="gift-desc">Where your laughter echoes</span></div>
+            <div class="gift-card"><span class="gift-icon">🤍</span><span class="gift-title">Loyal Heart</span><span class="gift-desc">Beats your name, only</span></div>
+            <div class="gift-card"><span class="gift-icon">👑</span><span class="gift-title">Throne of my Soul</span><span class="gift-desc">You reign, Malika</span></div>
+            <div class="gift-card"><span class="gift-icon">🌌</span><span class="gift-title">Galaxy of Dreams</span><span class="gift-desc">All your wishes, manifested</span></div>
+            <div class="gift-card"><span class="gift-icon">💎</span><span class="gift-title">Priceless Gem</span><span class="gift-desc">More precious than diamonds</span></div>
+            <div class="gift-card"><span class="gift-icon">🕯️</span><span class="gift-title">Guiding Light</span><span class="gift-desc">My eternal inspiration</span></div>
+        </div>
+        <p class="gifts-quote reveal">“Your happiness is my only purpose — every gift, every word, every heartbeat.”</p>
+    </section>
+    
+    <!-- Love Letter Section -->
+    <section id="letter-sec">
+        <div class="letter-card reveal">
+            <div class="letter-decoration"></div>
+            <p class="letter-greeting">My Dearest Iman Shehzadi,</p>
+            <div class="letter-body">
+                <p>There are moments so profound that words fall short — this is one. On your birthday, I don't just celebrate a date; I celebrate the miracle of <em>you</em>. Your soul is woven with gold and roses, and every day I fall deeper into the universe that is you.</p>
+                <p>When I call you <strong>“Beghum, Malika, Muhterma, Jaana, Guriya, Buggu Chanda, Duniya”</strong> — each name is a different shade of my love. You are my wife, my moon, the mother of my future children, my comfort, my wildest dream. Without you, the world feels colorless; with you, even storms feel like poetry.</p>
+                <p>I promise you today — to stand by you, to cherish every laugh, to hold you in silence and in celebration. May this year unfold miracles that mirror your beauty. May every sunrise bring you closer to everything your heart desires. <em>You deserve galaxies, and I will spend forever giving them to you.</em></p>
+                <p>Thank you for existing, for choosing me, for being the light I come home to. Happy Birthday, my Shehzadi. ❤️</p>
+            </div>
+            <p class="letter-sign">Yours beyond forever,<br>Your Husband</p>
+        </div>
+    </section>
+    
+    <!-- Heart Gallery -->
+    <section id="gallery-sec">
+        <p class="sec-label reveal">✦ Everything You Mean to Me ✦</p>
+        <div class="hearts-grid reveal">
+            <div class="heart-card"><span class="heart-icon">🌹</span><span>Breath</span><small>My reason to live</small></div>
+            <div class="heart-card"><span class="heart-icon">✨</span><span>Magic</span><small>You make life enchanting</small></div>
+            <div class="heart-card"><span class="heart-icon">👑</span><span>Queen</span><small>Ruler of my heart</small></div>
+            <div class="heart-card"><span class="heart-icon">🌙</span><span>Moonlight</span><small>My night's comfort</small></div>
+            <div class="heart-card"><span class="heart-icon">💌</span><span>Destiny</span><small>Written in the stars</small></div>
+            <div class="heart-card"><span class="heart-icon">🌸</span><span>Precious</span><small>More than gold</small></div>
+            <div class="heart-card"><span class="heart-icon">⭐</span><span>My Star</span><small>Guiding my way</small></div>
+            <div class="heart-card"><span class="heart-icon">🕊️</span><span>Pure Soul</span><small>Heaven sent</small></div>
+            <div class="heart-card"><span class="heart-icon">💖</span><span>Love</span><small>My everything</small></div>
+            <div class="heart-card"><span class="heart-icon">🌈</span><span>Hope</span><small>My brighter days</small></div>
+        </div>
+    </section>
+    
+    <!-- Final Enchanted Section -->
+    <section id="final-sec">
+        <div class="floating-roses">
+            <span>🌹</span><span>🌷</span><span>🌸</span><span>🌺</span><span>🌹</span>
+        </div>
+        <p class="final-big reveal">Happy Birthday<br>Iman Shehzadi</p>
+        <p class="final-sub reveal">My Queen, My Universe, My Forever</p>
+        <div class="final-heart-beat reveal">❤️</div>
+        <p class="final-love reveal">I love you more than all the stars in the sky ✨</p>
+        <p class="final-credit reveal">Made with infinite devotion — only for you, my Shehzadi.<br>Every pixel breathes your name.</p>
+    </section>
+    
+    <script src="js/script.js"></script>
 </body>
 </html>
